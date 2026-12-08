@@ -18,11 +18,10 @@
 	var GUIDE_CACHE_MAX = 50;
 	var OVERLAY_REFRESH_MS = 10000; // Alt1 overlays expire; repaint every 10s.
 
-	var RM_URL = "https://apps.runescape.com/runemetrics/quests?user=";
+	// RuneScape Platform API (replaced the retired apps.runescape.com/runemetrics API).
+	var RM_BASE_URL = "https://secure.runescape.com/m=adventurers-log/api/v1/playerData/";
 	var RM_CACHE_KEY = "rs3qh-rm-v2";
 	var RM_TTL_MS = 30 * 60 * 1000;
-	// Skill levels, for area task requirements: same account, same proxies.
-	var RM_PROFILE_URL = "https://apps.runescape.com/runemetrics/profile/profile?activities=0&user=";
 	var RM_LEVELS_KEY = "rs3qh-rmlevels-v1";
 	var ORDER_CACHE_KEY = "rs3qh-order-v1";
 	var ORDER_TTL_MS = 7 * 24 * 3600 * 1000;
@@ -293,56 +292,105 @@
 			.replace(/[^a-z0-9]+/g, "");
 	}
 
-	// Parse a RuneMetrics quests payload into a normalised status map, or
-	// return null when it does not look like quest data.
-	function parseRmPayload(text) {
-		var data;
+	// Extract a JSON object from either a raw API response or a proxy-wrapped
+	// body (e.g. r.jina.ai markdown headers around JSON).
+	function parseJsonLoose(text) {
+		if (!text) return null;
+		var s = String(text);
 		try {
-			data = JSON.parse(text);
-		} catch (e) {
-			// Some proxies wrap the payload in metadata — dig the quests
-			// object out of the body.
-			var s = text.indexOf('{"quests"');
-			if (s === -1) return null;
-			var depth = 0, e2 = -1;
-			for (var i = s; i < text.length; i++) {
-				if (text[i] === "{") depth++;
-				else if (text[i] === "}" && --depth === 0) { e2 = i + 1; break; }
+			var direct = JSON.parse(s);
+			return direct && typeof direct === "object" ? direct : null;
+		} catch (e) { /* try extracting embedded JSON object */ }
+		var re = /\{\s*"/g, m;
+		while ((m = re.exec(s)) !== null) {
+			var pos = m.index, depth = 0, inStr = false, esc = false, end = -1;
+			for (var i = pos; i < s.length; i++) {
+				var ch = s[i];
+				if (inStr) {
+					if (esc) esc = false;
+					else if (ch === "\\") esc = true;
+					else if (ch === '"') inStr = false;
+				} else {
+					if (ch === '"') inStr = true;
+					else if (ch === "{") depth++;
+					else if (ch === "}" && --depth === 0) { end = i + 1; break; }
+				}
 			}
-			if (e2 === -1) return null;
-			try {
-				data = JSON.parse(text.slice(s, e2));
-			} catch (e3) {
-				return null;
+			if (end === -1) continue;
+			var slice = s.slice(pos, end);
+			if (slice.indexOf('"quests"') !== -1 || slice.indexOf('"skills"') !== -1 ||
+				slice.indexOf('"skillvalues"') !== -1 || slice.indexOf('"error"') !== -1) {
+				try {
+					var obj = JSON.parse(slice);
+					if (obj && typeof obj === "object") return obj;
+				} catch (e2) { /* keep looking */ }
 			}
+			re.lastIndex = end;
 		}
-		if (!data || !data.quests || !data.quests.length) return null;
-		var statuses = {}, eligible = {}, questPoints = 0;
-		data.quests.forEach(function (q) {
+		return null;
+	}
+
+	// Recognise definitive Jagex API error payloads (distinct from proxy errors).
+	function rmApiError(text, name) {
+		var data = parseJsonLoose(text);
+		if (!data || typeof data.error !== "string") return null;
+		if (data.error === "PLAYER_NOT_FOUND" || data.error === "PROFILE_PRIVATE" || data.error === "NO_PROFILE") {
+			return "No public profile found for " + name +
+				" — check the spelling or make sure your RuneMetrics / Adventurer's Log profile is public in game.";
+		}
+		if (data.error === "PLAYER_NOT_MEMBER") {
+			return "Jagex's Player Data API returned PLAYER_NOT_MEMBER for " + name + ".";
+		}
+		return null;
+	}
+
+	// Parse a RuneScape Platform API (playerData / playerQuests) or legacy
+	// RuneMetrics quests payload into a normalised status map, or return null
+	// when it does not look like quest data.
+	function parseRmPayload(text) {
+		var data = parseJsonLoose(text);
+		if (!data || !data.quests || typeof data.quests !== "object") return null;
+		var list = Array.isArray(data.quests)
+			? data.quests
+			: Object.keys(data.quests).map(function (k) { return data.quests[k]; });
+		if (!list.length) return null;
+		var statuses = {}, eligible = {}, questPoints = 0, any = false;
+		list.forEach(function (q) {
+			if (!q || !q.title) return;
+			any = true;
 			var key = normName(q.title);
 			statuses[key] = q.status;
-			// userEligible is Jagex's own "meets the requirements" flag, so
-			// eligibility never has to be guessed from skill/quest reqs.
-			eligible[key] = q.userEligible === true;
+			// userEligible (legacy) / eligible (Platform API) is Jagex's own
+			// "meets the requirements" flag, so eligibility never has to be
+			// guessed from skill/quest reqs.
+			eligible[key] = q.userEligible === true || q.eligible === true;
 			// Quest points, for "33 quest points" on area tasks.
-			if (q.status === "COMPLETED" && typeof q.questPoints === "number") questPoints += q.questPoints;
+			var qp = typeof q.questPoints === "number" ? q.questPoints
+				: (typeof q.qp === "number" ? q.qp : 0);
+			if (q.status === "COMPLETED") questPoints += qp;
 		});
+		if (!any) return null;
+		if (typeof data.qp === "number") questPoints = data.qp;
 		return { statuses: statuses, eligible: eligible, questPoints: questPoints };
 	}
 
-	// RuneMetrics sends no CORS headers, so a direct request only works in
-	// permissive environments. Fall back through public CORS proxies; the
-	// only thing sent is the (public) player name.
+	function playerDataUrl(name, query) {
+		return RM_BASE_URL + encodeURIComponent(name) + "?" + query;
+	}
+
+	// Jagex's Platform API sends no CORS headers, so a direct request only
+	// works in permissive environments. Fall back through public CORS proxies;
+	// the only thing sent is the (public) player name.
 	function rmUrls(name) {
-		return proxyUrls(RM_URL + encodeURIComponent(name));
+		return proxyUrls(playerDataUrl(name, "includeQuests=true&includeSkills=true"));
 	}
 
 	function proxyUrls(direct) {
 		return [
 			direct,
-			"https://corsproxy.io/?url=" + encodeURIComponent(direct),
 			"https://proxy.corsfix.com/?" + direct,
 			"https://r.jina.ai/" + direct,
+			"https://api.cors.lol/?url=" + encodeURIComponent(direct),
 			"https://api.allorigins.win/raw?url=" + encodeURIComponent(direct)
 		];
 	}
@@ -356,7 +404,7 @@
 		var urls = rmUrls(name);
 		(function attempt(i) {
 			if (i >= urls.length) {
-				errcb("Could not reach RuneMetrics directly or via a proxy. Use \"Import manually\" below — that always works.");
+				errcb("Could not reach the RuneScape Player Data API directly or via a proxy. Use \"Import manually\" below — that always works.");
 				return;
 			}
 			var xhr = new XMLHttpRequest();
@@ -367,12 +415,23 @@
 				if (parsed) {
 					store(RM_CACHE_KEY, { ts: Date.now(), name: name,
 						statuses: parsed.statuses, eligible: parsed.eligible, questPoints: parsed.questPoints });
+					// playerData with includeSkills=true returns skills in the same response.
+					var levels = parseRmLevels(xhr.responseText);
+					if (levels) {
+						store(RM_LEVELS_KEY, { ts: Date.now(), name: name, levels: levels });
+						parsed.levels = levels;
+					}
 					cb(parsed);
-				} else if (i === 0 && xhr.status === 200) {
-					// Direct request answered but without quests: private profile.
-					errcb("RuneMetrics returned no quests — is the profile set to private? (RuneMetrics settings in game)");
 				} else {
-					attempt(i + 1);
+					var apiErr = rmApiError(xhr.responseText, name);
+					if (apiErr) {
+						errcb(apiErr);
+					} else if (i === 0 && xhr.status === 200) {
+						// Direct request answered but without quests: private profile.
+						errcb("No quests returned — is the profile set to private? (RuneMetrics / Adventurer's Log settings in game)");
+					} else {
+						attempt(i + 1);
+					}
 				}
 			};
 			xhr.onerror = function () { attempt(i + 1); };
@@ -381,44 +440,66 @@
 		})(0);
 	}
 
-	// RuneMetrics skill ids, in order (skillvalues[].id).
+	// Legacy RuneMetrics skill ids, in order (skillvalues[].id).
 	var RM_SKILL_NAMES = ["Attack", "Defence", "Strength", "Constitution", "Ranged", "Prayer", "Magic", "Cooking",
 		"Woodcutting", "Fletching", "Fishing", "Firemaking", "Crafting", "Smithing", "Mining", "Herblore", "Agility",
 		"Thieving", "Slayer", "Farming", "Runecrafting", "Hunter", "Construction", "Summoning", "Dungeoneering",
 		"Divination", "Invention", "Archaeology", "Necromancy"];
 
-	// A RuneMetrics profile payload -> { "Mining": 44, ... }, or null when it
-	// has no skills (a private profile answers {"error":"PROFILE_PRIVATE"}).
+	// RuneScape Platform API skill keys (skills.<key>.level) -> wiki skill names.
+	var PLATFORM_SKILL_NAMES = {
+		attack: "Attack", defence: "Defence", strength: "Strength",
+		hitpoints: "Constitution", constitution: "Constitution",
+		ranged: "Ranged", prayer: "Prayer", magic: "Magic", cooking: "Cooking",
+		woodcutting: "Woodcutting", fletching: "Fletching", fishing: "Fishing",
+		firemaking: "Firemaking", crafting: "Crafting", smithing: "Smithing",
+		mining: "Mining", herblore: "Herblore", agility: "Agility",
+		thieving: "Thieving", slayer: "Slayer", farming: "Farming",
+		runecraft: "Runecrafting", runecrafting: "Runecrafting",
+		hunter: "Hunter", construction: "Construction", summoning: "Summoning",
+		dungeoneering: "Dungeoneering", divination: "Divination",
+		invention: "Invention", archaeology: "Archaeology", necromancy: "Necromancy"
+	};
+
+	function calcCombatLevel(levels) {
+		var att = levels.Attack || 1, str = levels.Strength || 1;
+		var mag = levels.Magic || 1, rng = levels.Ranged || 1, nec = levels.Necromancy || 1;
+		var def = levels.Defence || 1, hp = levels.Constitution || 1;
+		var pray = levels.Prayer || 1, summ = levels.Summoning || 1;
+		var off = Math.max(att + str, 2 * mag, 2 * rng, 2 * nec);
+		return Math.floor((1.3 * off + def + hp + Math.floor(pray / 2) + Math.floor(summ / 2)) / 4);
+	}
+
+	// A Platform API playerData or legacy RuneMetrics profile payload ->
+	// { "Mining": 44, ... }, or null when it has no skills.
 	// Proxies that wrap the payload are handled like the quests payload.
 	function parseRmLevels(text) {
-		var data = null;
-		try {
-			data = JSON.parse(text);
-		} catch (e) {
-			var s = String(text || "").indexOf('"skillvalues"');
-			if (s === -1) return null;
-			var a = text.indexOf("[", s), depth = 0, end = -1;
-			for (var i = a; a !== -1 && i < text.length; i++) {
-				if (text[i] === "[") depth++;
-				else if (text[i] === "]" && --depth === 0) { end = i + 1; break; }
-			}
-			if (end === -1) return null;
-			try {
-				data = { skillvalues: JSON.parse(text.slice(a, end)) };
-			} catch (e2) {
-				return null;
-			}
-		}
-		if (!data || !Array.isArray(data.skillvalues)) return null;
+		var data = parseJsonLoose(text);
+		if (!data) return null;
 		var levels = {}, any = false;
-		data.skillvalues.forEach(function (sv) {
-			var skill = sv && RM_SKILL_NAMES[sv.id];
-			if (skill && typeof sv.level === "number") { levels[skill] = sv.level; any = true; }
-		});
-		// The wiki lists "30 combat level" with the skills.
-		var combat = typeof data.combatlevel === "number" ? data.combatlevel
-			: +((/"combatlevel"\s*:\s*(\d+)/.exec(String(text)) || [])[1] || 0);
-		if (any && combat) levels["combat level"] = combat;
+		if (data.skills && typeof data.skills === "object" && !Array.isArray(data.skills)) {
+			Object.keys(data.skills).forEach(function (k) {
+				var skill = PLATFORM_SKILL_NAMES[k.toLowerCase()];
+				var entry = data.skills[k];
+				if (skill && entry && typeof entry.level === "number") {
+					levels[skill] = entry.level;
+					any = true;
+				}
+			});
+			if (any && (levels.Attack || levels.Defence || levels.Constitution ||
+				levels.Magic || levels.Ranged || levels.Necromancy)) {
+				levels["combat level"] = calcCombatLevel(levels);
+			}
+		} else if (Array.isArray(data.skillvalues)) {
+			data.skillvalues.forEach(function (sv) {
+				var skill = sv && RM_SKILL_NAMES[sv.id];
+				if (skill && typeof sv.level === "number") { levels[skill] = sv.level; any = true; }
+			});
+			// The wiki lists "30 combat level" with the skills.
+			var combat = typeof data.combatlevel === "number" ? data.combatlevel
+				: +((/"combatlevel"\s*:\s*(\d+)/.exec(String(text)) || [])[1] || 0);
+			if (any && combat) levels["combat level"] = combat;
+		}
 		return any ? levels : null;
 	}
 
@@ -428,10 +509,10 @@
 			cb(cached.levels);
 			return;
 		}
-		var urls = proxyUrls(RM_PROFILE_URL + encodeURIComponent(name));
+		var urls = proxyUrls(playerDataUrl(name, "includeSkills=true"));
 		(function attempt(i) {
 			if (i >= urls.length) {
-				errcb("Could not read skill levels from RuneMetrics.");
+				errcb("Could not read skill levels from the RuneScape Player Data API.");
 				return;
 			}
 			var xhr = new XMLHttpRequest();
@@ -442,10 +523,15 @@
 				if (levels) {
 					store(RM_LEVELS_KEY, { ts: Date.now(), name: name, levels: levels });
 					cb(levels);
-				} else if (i === 0 && xhr.status === 200) {
-					errcb("RuneMetrics returned no skills (private profile?).");
 				} else {
-					attempt(i + 1);
+					var apiErr = rmApiError(xhr.responseText, name);
+					if (apiErr) {
+						errcb(apiErr);
+					} else if (i === 0 && xhr.status === 200) {
+						errcb("No skills returned (private profile?).");
+					} else {
+						attempt(i + 1);
+					}
 				}
 			};
 			xhr.onerror = function () { attempt(i + 1); };
@@ -4553,12 +4639,13 @@
 		store(PREFS_KEY, prefs);
 		setStatus("sync-status", "Fetching quest statuses for " + name + "…");
 		fetchRuneMetrics(name, force, function (parsed) {
+			if (parsed.levels) rmLevels = parsed.levels;
 			applyRmStatuses(parsed, name);
-			syncRmLevels(name, force);
+			if (!parsed.levels) syncRmLevels(name, force);
 		}, function (msg) {
 			setStatus("sync-status", msg);
 			// Offer the always-works manual path.
-			document.getElementById("rm-open").href = RM_URL + encodeURIComponent(name);
+			document.getElementById("rm-open").href = playerDataUrl(name, "includeQuests=true&includeSkills=true");
 			show("rm-import", true);
 		});
 	}
@@ -4572,8 +4659,9 @@
 		if (!name) return;
 		setStatus("sync-status", "Syncing quest statuses for " + name + "…");
 		fetchRuneMetrics(name, false, function (parsed) {
+			if (parsed.levels) rmLevels = parsed.levels;
 			applyRmStatuses(parsed, name, "Auto-synced");
-			syncRmLevels(name, false);
+			if (!parsed.levels) syncRmLevels(name, false);
 		}, function () {
 			setStatus("sync-status", rmStatuses
 				? "Auto-sync failed — showing the last synced quest statuses."
@@ -4641,13 +4729,19 @@
 		});
 		document.getElementById("btn-rm-import").addEventListener("click", function () {
 			var name = rsnInput.value.trim() || prefs.rsn || "manual import";
-			var parsed = parseRmPayload(document.getElementById("rm-json").value.trim());
+			var raw = document.getElementById("rm-json").value.trim();
+			var parsed = parseRmPayload(raw);
 			if (!parsed) {
-				setStatus("sync-status", "That text does not look like RuneMetrics quest data — copy the whole page, starting with {\"quests\":[");
+				setStatus("sync-status", "That text does not look like RuneScape player quest data — copy the whole page (JSON containing \"quests\").");
 				return;
 			}
 			store(RM_CACHE_KEY, { ts: Date.now(), name: name,
 				statuses: parsed.statuses, eligible: parsed.eligible, questPoints: parsed.questPoints });
+			var levels = parseRmLevels(raw);
+			if (levels) {
+				rmLevels = levels;
+				store(RM_LEVELS_KEY, { ts: Date.now(), name: name, levels: levels });
+			}
 			document.getElementById("rm-json").value = "";
 			applyRmStatuses(parsed, name, "Imported");
 		});
