@@ -869,6 +869,75 @@
 		check("map: NPC map with no matching step falls back to the first step",
 			gNpcMapMissing.sections[0].steps[0].maps.length === 1);
 
+		// Recruitment Drive (Miss Cheevers): {{plink}} with bare items and txt=
+		// display labels preserves item text and clickable wiki links instead of
+		// blanking them into "Use a on the door." / "Use the on the.".
+		var gPlink = window.__rs3qh.parseQuickGuide(
+			"==Miss Cheevers==\n{{Needed|2 {{plink|vial of liquid}}, {{plink|Tin (empty)|txt=tin}}}}\n{{Checklist|\n" +
+			"* Use a {{plink|vial of liquid}} on the door.\n" +
+			"* Use the {{plink|gypsum}} on the {{plink|Tin (empty)|txt=tin}}.\n" +
+			"* Use a {{plink|knife}}, {{plink|Bronze wire (Recruitment Drive)|txt=bronze wire}}, or {{plink|chisel}} on the {{plink|Tin (key)|txt=tin}}.\n" +
+			"* Home Teleport to {{plink|Seers' Village|pic=Seers' Village lodestone icon|size=18}}.\n" +
+			"}}\n"
+		);
+		var plSteps = gPlink.sections[0].steps;
+		check("plink: bare item preserved in step text", plSteps[0].text === "Use a vial of liquid on the door.");
+		check("plink: bare item produces clickable link",
+			plSteps[0].links.length === 1 && plSteps[0].links[0].page === "vial of liquid" && plSteps[0].links[0].label === "vial of liquid");
+		check("plink: txt= label preserved with target wiki page",
+			plSteps[1].text === "Use the gypsum on the tin." &&
+			plSteps[1].links.some(function (l) { return l.page === "Tin (empty)" && l.label === "tin"; }));
+		check("plink: multiple items in one step all survive",
+			plSteps[2].text === "Use a knife, bronze wire, or chisel on the tin." && plSteps[2].links.length === 4);
+		check("plink: pic/size params do not leak", plSteps[3].text === "Home Teleport to Seers' Village.");
+		check("plink: items inside Needed still feed backpack scanner",
+			(gPlink.sections[0].items || []).some(function (it) { return it.name === "vial of liquid" && it.qty === 2; }) &&
+			(gPlink.sections[0].items || []).some(function (it) { return it.name === "Tin (empty)" && it.qty === 1; }));
+
+		// Sibling link templates ({{plinkp}}, {{plinkt}}, {{chatl}}, {{Icon link}})
+		// and other common inline templates ({{Chat option}}, {{Floor number}},
+		// {{Fairy ring}}, {{Color}}, {{Key press}}, {{kg}}, {{scm}}, {{RSChat}}, {{=}}).
+		var gTpl = window.__rs3qh.parseQuickGuide(
+			"==S==\n{{Checklist|\n" +
+			"* Place the {{plinkp|Cyan crystal}} and open the door to {{Color|purple|purple area}}.\n" +
+			"* Talk to [[Cook]] {{Chat option|1 Can I help?}} on the {{Floor number|2}} via fairy ring {{Fairy ring|DLQ}}.\n" +
+			"* Watch for {{Chat options<!-- keep epilepsy-safe -->|2 Show a non-flickering briefing.}} and press {{Key press|←}}{{Key press|→}}.\n" +
+			"* Weight under 5{{kg}}, {{scm|Agility|70}}, {{scm|smithing}} '''[[Smithing]]''' xp, says {{RSChat|Teehee!}}, [[Bacon]] {{=}} \"M\".\n" +
+			"}}\n" +
+			"{| class=\"wikitable\"\n|-\n| {{plinkt|Logs|txt=Regular}} || {{chatl|Hreidmar}}\n|}\n"
+		);
+		var tplSteps = gTpl.sections[0].steps;
+		check("plinkp + color: item and colored text preserved",
+			tplSteps[0].text === "Place the Cyan crystal and open the door to purple area." &&
+			tplSteps[0].links.some(function (l) { return l.page === "Cyan crystal"; }));
+		check("chat option + floor number + fairy ring: all resolved",
+			tplSteps[1].chat === "1 Can I help?" && /2nd floor|1st floor/.test(tplSteps[1].text) && /fairy ring DLQ/.test(tplSteps[1].text));
+		check("commented chat options + key press: resolved cleanly",
+			tplSteps[2].chat === "2 Show a non-flickering briefing." && tplSteps[2].text.indexOf("←→") !== -1);
+		check("kg + scm + rschat + {{=}}: inline templates resolved without duplicating icon-only scm",
+			/5 kg/.test(tplSteps[3].text) && /70 Agility/.test(tplSteps[3].text) &&
+			!/smithing Smithing/i.test(tplSteps[3].text) && /"Teehee!"/.test(tplSteps[3].text) && /Bacon = "M"/.test(tplSteps[3].text));
+		var tblSub = tplSteps[3].sub[0];
+		check("plinkt + chatl in table: labels and links preserved",
+			tblSub.text === "Regular — Hreidmar" &&
+			tblSub.links.some(function (l) { return l.page === "Logs" && l.label === "Regular"; }) &&
+			tblSub.links.some(function (l) { return l.page === "Hreidmar"; }));
+
+		// Curse of the Black Stone: a bracketed chat option like
+		// {{Chat options|2 [Curse of the Black Stone]}} emits "...]]C@@" before
+		// the outer {{Checklist}} splits params; splitParams must skip sentinels
+		// so subsequent [[Page|label]] links are not split at their pipe.
+		var gBracketChat = window.__rs3qh.parseQuickGuide(
+			"==The dungeon==\n{{Checklist|\n" +
+			"* Talk to [[Mr Mordaut]]. {{Chat options|2 [Curse of the Black Stone]}}\n" +
+			"* Talk to the [[Adamant dragon (Curse of the Black Stone)|adamant dragon]] in the south-western room.\n" +
+			"}}\n"
+		);
+		check("splitParams: bracketed chat option does not corrupt later wikilinks",
+			gBracketChat.sections[0].steps[0].chat === "2 [Curse of the Black Stone]" &&
+			gBracketChat.sections[0].steps[1].text === "Talk to the adamant dragon in the south-western room." &&
+			!gBracketChat.sections[0].steps[1].note);
+
 		// Efficient Ironman Pathway: steps come from static-row-header-step
 		// table rows (Activity | Notes | Level); other tables and the
 		// Miniguides half are skipped.
