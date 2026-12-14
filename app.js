@@ -10,8 +10,8 @@
 
 	var WIKI_API = "https://runescape.wiki/api.php";
 	var INDEX_CACHE_KEY = "rs3qh-index-v1";
-	// v11: quest-detail list entries now retain their wiki nesting depth.
-	var GUIDE_CACHE_KEY = "rs3qh-guides-v11";
+	// v12: resolve {{plink}}/{{plinkp}}/{{plinkt}}/{{chatl}}/{{chat option}} and other inline wiki templates.
+	var GUIDE_CACHE_KEY = "rs3qh-guides-v12";
 	var PROGRESS_KEY = "rs3qh-progress-v2";
 	var INDEX_TTL_MS = 7 * 24 * 3600 * 1000;
 	var GUIDE_TTL_MS = 7 * 24 * 3600 * 1000;
@@ -633,13 +633,23 @@
 	var NEEDED_MARK = "@@NEEDED@@";
 
 	// Split template params on top-level pipes (ignoring pipes nested in
-	// {{...}} or [[...]]).
+	// {{...}}, [[...]], or already-resolved @@X[...]X@@ sentinels).
 	function splitParams(body) {
 		var parts = [], depth = 0, cur = "";
 		for (var i = 0; i < body.length; i++) {
+			if (body[i] === "@" && body[i + 1] === "@" && body[i + 3] === "[" &&
+				"CMIPL".indexOf(body[i + 2]) !== -1) {
+				var closeTag = "]" + body[i + 2] + "@@";
+				var end = body.indexOf(closeTag, i + 4);
+				if (end !== -1) {
+					cur += body.slice(i, end + closeTag.length);
+					i = end + closeTag.length - 1;
+					continue;
+				}
+			}
 			var two = body.substr(i, 2);
 			if (two === "{{" || two === "[[") { depth++; cur += two; i++; }
-			else if (two === "}}" || two === "]]") { depth--; cur += two; i++; }
+			else if (two === "}}" || two === "]]") { if (depth > 0) depth--; cur += two; i++; }
 			else if (body[i] === "|" && depth === 0) { parts.push(cur); cur = ""; }
 			else cur += body[i];
 		}
@@ -683,8 +693,23 @@
 			encodeURIComponent(npc || "") + MAP_CLOSE;
 	}
 
+	// Emit standard [[page|label]] wikilink syntax from templates so outer
+	// templates ({{Checklist}}, {{Needed}}) preserve pipes via splitParams'
+	// [[...]] depth tracking and extract items for the backpack scanner before
+	// cleanMarkup turns wikilinks into LINK_OPEN sentinels.
+	function wikiLink(page, label) {
+		page = (page || "").trim();
+		label = (label || page).trim();
+		if (!label) return "";
+		if (!page || /^no$/i.test(page)) return label;
+		return "[[" + page + "|" + label + "]]";
+	}
+
 	// Replace one innermost {{template}} at a time until none remain.
 	function resolveTemplates(text) {
+		// Strip HTML comments before resolving templates so inline notes like
+		// {{Chat options<!-- ... -->|...}} do not corrupt template names.
+		text = text.replace(/<!--[\s\S]*?-->/g, "");
 		for (var guard = 0; guard < 2000; guard++) {
 			var m = /\{\{([^{}]*)\}\}/.exec(text);
 			if (!m) break;
@@ -692,7 +717,7 @@
 			var name = parts.shift().trim().toLowerCase().replace(/_/g, " ");
 			var args = unnamedParams(parts);
 			var out = "";
-			if (name === "chat options" || name === "chat") {
+			if (name === "chat options" || name === "chat option" || name === "chat") {
 				out = CHAT_OPEN + args.join(" / ") + CHAT_CLOSE;
 			} else if (name === "needed" || name === "recommended") {
 				var src = args.join(", ");
@@ -729,20 +754,30 @@
 			} else if (name === "sic") {
 				out = args[0] || "";
 			} else if (name === "coins") {
-				out = (args[0] || "") + " coins";
-			} else if (name === "fairycode" || name === "fairy code" || name === "fairyring") {
+				out = !args[0] ? "coins" : (/[0-9a-z]/i.test(args[0]) ? args[0] + " coins" : "GE price");
+			} else if (name === "nocoins") {
+				out = args[0] && /[0-9a-z]/i.test(args[0]) ? args[0] : "";
+			} else if (name === "kg") {
+				out = " kg";
+			} else if (name === "fairycode" || name === "fairy code" || name === "fairyring" || name === "fairy ring") {
 				// {{Fairycode|AJQ}} is a fairy-ring destination code — keep the
 				// letters so "using fairy code AJQ" survives.
 				out = (args[0] || "").toUpperCase();
-			} else if (name === "floornumber") {
+			} else if (name === "floornumber" || name === "floor number") {
 				out = floorText(args[0], floorPref());
 			} else if (name === "questicon" || name === "questlink" || name === "questreq") {
 				// {{QuestIcon|X}} names a quest (Ironman pathway tables) —
 				// keep it as a clickable link, not dropped text.
-				out = args[0] ? LINK_OPEN + args[0] + "|" + args[0] + LINK_CLOSE : "";
+				out = wikiLink(args[0], args[0]);
 			} else if (name === "sc" || name === "scp") {
 				// {{sc|Prayer}} / {{scp|Prayer|3}} skill icons -> plain text.
 				out = (args[0] || "") + (args[1] ? " " + args[1] : "");
+			} else if (name === "scm" || name === "skill clickpic") {
+				// {{scm|Agility|70}} -> "70 Agility"; single-arg {{scm|Smithing}}
+				// is a decorative icon placed beside '''[[Smithing]]'''.
+				out = args[0] && args[1] ? args[1] + " " + args[0] : "";
+			} else if (name === "scl" || name === "skill pic link") {
+				out = args[0] ? (args[1] ? args[1] + " " + wikiLink(args[0], args[0]) : wikiLink(args[0], args[0])) : "";
 			} else if (name === "skillreq" || name === "skill req") {
 				// {{Skillreq|Mining|35}} -> "Level 35 Mining". Recommended lists
 				// chain a note after it: "... (to mine sandstone)".
@@ -750,13 +785,32 @@
 			} else if (name === "achievement") {
 				// {{Achievement|Engage}} names an achievement — keep it as a
 				// readable link instead of dropping it to a bare "Medium -".
-				out = args[0] ? LINK_OPEN + args[0] + "|" +
-					args[0].replace(/\s*\(achievement\)$/i, "") + LINK_CLOSE : "";
-			} else if (name === "iconlink") {
-				// Decorative icon + link ("transportation map icon"); keep its
-				// label so the sentence still reads ("find a …"), then the map
-				// link beside it carries the coordinates.
-				out = namedParam(parts, "txt") || args[0] || "";
+				out = args[0] ? wikiLink(args[0], args[0].replace(/\s*\(achievement\)$/i, "")) : "";
+			} else if (name === "plink" || name === "pic link" || name === "plinkp" || name === "pic link plain" ||
+				name === "plinkt" || name === "pic link table" || name === "chatl" || name === "chathead link" ||
+				name === "iconlink" || name === "icon link" || name === "ilink") {
+				// Item/NPC/icon links ({{plink|vial of liquid}},
+				// {{plink|Tin (empty)|txt=tin}}, {{plinkp|Cyan crystal}},
+				// {{plinkt|Logs|txt=Regular}}, {{chatl|Hreidmar}}, {{Iconlink}}):
+				// keep both the readable txt= label and the clickable wiki link.
+				var linkParam = namedParam(parts, "link");
+				var linkPage = linkParam && !/^no$/i.test(linkParam) ? linkParam : (args[0] || "");
+				var linkLabel = namedParam(parts, "txt") || args[0] || "";
+				out = wikiLink(linkParam && /^no$/i.test(linkParam) ? "" : linkPage, linkLabel);
+			} else if (name === "color" || name === "colour") {
+				out = args[1] || "";
+			} else if (name === "key press" || name === "keypress") {
+				out = args.join("+");
+			} else if (name === "rschat" || name === "rsfont") {
+				out = args[0] ? '"' + args[0] + '"' : "";
+			} else if (name === "titleanchor" || name === "menaphite script" || name === "nowrap") {
+				out = args.join(" ");
+			} else if (name === "wp") {
+				out = args[1] || args[0] || "";
+			} else if (name === "=") {
+				// Defer literal "=" until cleanMarkup so outer template params do
+				// not mistake it for a named key=value pair.
+				out = "&#61;";
 			} else if (name === "sq" || name === "!") {
 				out = "|";
 			} else if (name === "npc map" || name === "object map" || name === "map" || name === "maplink") {
@@ -836,6 +890,7 @@
 			.replace(/\[https?:\/\/[^\s\]]+ ([^\]]*)\]/g, "$1")
 			.replace(/'''''|'''|''/g, "")
 			.replace(/&nbsp;/g, " ")
+			.replace(/&#61;/g, "=")
 			.replace(/[ \t]+/g, " ");
 	}
 
@@ -924,7 +979,7 @@
 		for (var i = 0; i < cell.length; i++) {
 			var two = cell.substr(i, 2);
 			if (two === "[[" || two === "{{") { depth++; i++; }
-			else if (two === "]]" || two === "}}") { depth--; i++; }
+			else if (two === "]]" || two === "}}") { if (depth > 0) depth--; i++; }
 			else if (cell[i] === "|" && depth === 0) {
 				var left = cell.slice(0, i);
 				return (/=/.test(left) && !/\[\[|\{\{/.test(left)) ? cell.slice(i + 1) : cell;
@@ -937,13 +992,14 @@
 	function parseTable(lines) {
 		var rows = [], cells = [];
 		function flush() {
-			var texts = [], maps = [];
+			var texts = [], maps = [], links = [];
 			cells.forEach(function (c) {
 				var parsed = extractChat(cleanMarkup(resolveTemplates(stripCellAttrs(c))));
 				if (parsed.text) texts.push(parsed.text);
 				maps = maps.concat(parsed.maps);
+				links = links.concat(parsed.links);
 			});
-			if (texts.length) rows.push({ text: texts.join(" — "), maps: maps });
+			if (texts.length) rows.push({ text: texts.join(" — "), maps: maps, links: links });
 			cells = [];
 		}
 		lines.forEach(function (line) {
@@ -1064,7 +1120,7 @@
 						current.steps.push({ text: "Locations:", chat: null, sub: [] });
 						host = lastStep();
 					}
-					host.sub = (host.sub || []).concat(rows.map(function (r) { return { text: r.text, maps: r.maps }; }));
+					host.sub = (host.sub || []).concat(rows.map(function (r) { return { text: r.text, maps: r.maps, links: r.links }; }));
 				}
 				return;
 			}
