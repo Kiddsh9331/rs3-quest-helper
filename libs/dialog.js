@@ -217,6 +217,22 @@ var imgs_leg = (0, base_1.webpackImages)({
 var fontmono = __webpack_require__(/*! ../fonts/aa_8px_mono.fontmeta.json */ "./src/fonts/aa_8px_mono.fontmeta.json");
 var fontmono2 = __webpack_require__(/*! ./imgs/12pt.fontmeta.json */ "./src/dialog/imgs/12pt.fontmeta.json");
 var fontheavy = __webpack_require__(/*! ../fonts/aa_8px_mono_allcaps.fontmeta.json */ "./src/fonts/aa_8px_mono_allcaps.fontmeta.json");
+// ---- Updated RS3 dialogue box (late-2026 client, rs3-quest-helper GitHub #6) ----
+// A gold-framed box (552x160 outside at 100% scaling), option buttons with a
+// silver left cap, a gold "continue" bar and TrueType-rendered option text.
+// The templates and the option font were cut from captures of that client.
+var imgs_v2 = (0, base_1.webpackImages)({
+    boxtl: base_1.ImageDetect.imageDataFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhklEQVR4nGNgQAPKCjL/ScEomkNctP/nRZr/L4m1JBrDNRdEWfxf2JPxf/P88v+rJ6X9X9Aa/n9RZ/T/JV34MdzmhT3p/xdPKv6fGmT8PznAiGgM9jPI2Vvml4M1Bzlq/ve1VSMagw0A+WXVxFSwiWBBUgDMgHlNwZQZMKvOb9SAUQPINgAA7hrvJKV0wkwAAAAASUVORK5CYII="),
+    boxtr: base_1.ImageDetect.imageDataFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAAAhklEQVR4nGNQVpD5TwpmQAclsZb/icV5keb/Q1y0UQ1Z0hX9Hx9e1Bn9f0Fr+P/Vk9L+b55f/n9hT8b/gigLhCHJAUb/icWpQcb/F08q/r+wJx3hEl9btf/E4iBHTbAhW+aXg72DNUzwAZAhIJesmpgKDhOyDZjXFEyZAbPq/EYNGDUAxQAA09zvJHZsbekAAAAASUVORK5CYII="),
+    optcap: base_1.ImageDetect.imageDataFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAASCAYAAABSO15qAAABvUlEQVR4nJVT+StEURidJEmTELI31sbam7HMyBBh7BojIsvYmyJJEorIkj2yRJZESX7wgyQ/+N+Ozlf3RYbe3Pr6Xu+9c+75zrnXZApiTQz1Y3SgF51tTWipr0FfVweCwZtuL04xOT6MHm+7gJPjoo0TXJ0d43B7A/6RQSGpcpbAmpFmjODp/hbry4tYWZgT6fFRZmSmJkr9C/S2uPH28oyHm0vsba7J7gRFRYQhLSFW6heIP3++v8qOLDUvDaytLIc5LAQx5vDABJzz/GhffiwuzIWWlyNdFWemfJKw/zDx8e5apBKcn50uvUwrkFIEJHTai2BJitdJBEzJnJUZE6yAgXyhByRLiIkUL+Tlx+uL7M5ZSUCpOZaUgAScm9+4O73QPxztbmFhdlryVRFRqnr+Xgr8w0SrJRGzU37Mz0wJiVLCXmTNkk7TIsND/49xY2URJwc7WF2aF0Kee0bp6+1CRalNj5Fkfx5lV6kGp70AtS4Hpv1jaG+sg6fZjW5Pq4yg5Bu6C5VlmihxV7t0NQQyBcOXqcphEyXqCpOIMf+V1K/l626AQ8uTc8JxSMTiYTNEwNXnrdPBBNJQ1hcOjSnlRWx4FwAAAABJRU5ErkJggg=="),
+    continueimg: base_1.ImageDetect.imageDataFromBase64("iVBORw0KGgoAAAANSUhEUgAAABoAAAAPCAYAAAD6Ud/mAAABLklEQVR4nGOwNDX+r6Oh9l9TVfm/npbGf0NdbTBG5ivKSv9XUZD7D1MLwyBxZPUweZBaZP0gMQaQAEiDjIQYGIsI8P0XExIAY0lRYTgNwyB5GA1TB8Iw/djUCvHx/GcA2Q7ivD/R+f//7YX//99f+f//w3VUx2AfgWz+fmHi/9/XJmPgf9dnYBXHh9H1gPgMJgZ6YK+9O97x//O5LpphcNCBfPTqcAtRGOQgctQxgFIFyEfPDzSCMbEWkorBcQSy6PHeGjh+tr+B6hhsESjVnV6aRFPMAMpkoHxweF40GB+bn4CCjy9IxMpGFyOkDh50u6cFgfG+6RH/98+IpDpmAJUK/Nyc/7f0+tEUM6gpKYB9tLLJmaYYHnTzyi3AeE6pGU0w3KK+dI3/k3N0aYYBVx3rG8OLmhYAAAAASUVORK5CYII=")
+});
+// Sampled from real option text, so it only has the characters seen so far;
+// readLine stops at an unknown character and keeps what it read.
+var fontopt_v2 = {"chars":[{"width":3,"bonus":130,"chr":"[","pixels":[1,0,123,1,1,150,1,2,152,1,3,152,1,4,150,1,5,152,1,6,150,1,7,152,1,8,152,1,9,150,1,10,150,1,11,152,1,12,152,2,0,207,2,1,129,2,2,116,2,3,114,2,4,114,2,5,116,2,6,116,2,7,116,2,8,116,2,9,114,2,10,114,2,11,116,2,12,221],"secondary":false},{"width":9,"bonus":160,"chr":"A","pixels":[0,0,191,0,12,177,1,9,105,1,10,205,2,7,163,2,8,244,2,9,192,2,10,94,3,4,119,3,5,219,3,6,225,3,7,248,4,2,176,4,3,235,4,4,163,4,7,231,5,2,239,5,3,176,5,4,83,5,7,231,6,3,94,6,4,195,6,5,239,6,6,151,6,7,240,7,6,137,7,7,233,7,8,225,7,9,126,8,8,79,8,9,180,8,10,251],"secondary":false},{"width":6,"bonus":90,"chr":"s","pixels":[1,4,155,1,5,215,1,6,240,1,10,235,2,4,233,2,6,115,2,7,176,2,10,216,3,4,225,3,7,242,3,10,224,4,4,235,4,7,141,4,8,205,4,9,154,4,10,197,5,8,120,5,9,138],"secondary":false},{"width":6,"bonus":115,"chr":"k","pixels":[1,1,198,1,2,228,1,3,228,1,4,228,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,2,6,84,2,7,227,2,8,86,3,6,225,3,7,242,3,8,102,4,5,228,4,6,75,4,8,222,4,9,169,5,4,224,5,9,176,5,10,219],"secondary":false},{"width":7,"bonus":115,"chr":"a","pixels":[0,9,82,1,4,83,1,7,131,1,8,235,1,9,225,1,10,194,2,4,224,2,7,224,2,10,231,3,4,227,3,7,180,3,10,218,4,4,239,4,7,157,4,9,90,4,10,151,5,4,129,5,5,250,5,6,231,5,7,243,5,8,239,5,9,255,5,10,181],"secondary":false},{"width":8,"bonus":145,"chr":"b","pixels":[1,1,198,1,2,228,1,3,228,1,4,228,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,224,2,4,134,2,5,190,2,6,87,2,8,87,2,9,187,2,10,102,3,4,227,3,10,222,4,4,235,4,10,224,5,4,209,5,5,124,5,9,113,5,10,220,6,5,213,6,6,252,6,7,238,6,8,252,6,9,216],"secondary":false},{"width":7,"bonus":110,"chr":"o","pixels":[1,5,201,1,6,252,1,7,233,1,8,252,1,9,206,2,4,190,2,5,131,2,9,127,2,10,200,3,4,235,3,10,229,4,4,238,4,10,231,5,4,169,5,5,166,5,9,159,5,10,180,6,5,162,6,6,252,6,7,255,6,8,252,6,9,169],"secondary":false},{"width":8,"bonus":105,"chr":"u","pixels":[1,4,239,1,5,248,1,6,248,1,7,248,1,8,244,1,9,211,1,10,74,2,9,113,2,10,236,3,10,218,4,10,225,5,8,78,5,9,180,5,10,116,6,4,231,6,5,240,6,6,239,6,7,239,6,8,239,6,9,239,6,10,239],"secondary":false},{"width":4,"bonus":95,"chr":"t","pixels":[0,4,146,1,3,171,1,4,252,1,5,207,1,6,207,1,7,207,1,8,206,1,9,188,1,10,75,2,3,86,2,4,236,2,5,86,2,6,86,2,7,86,2,8,86,2,9,120,2,10,243,3,4,228,3,10,213],"secondary":false},{"width":9,"bonus":190,"chr":"G","pixels":[1,3,94,1,4,221,1,5,255,1,6,255,1,7,255,1,8,215,1,9,78,2,2,112,2,3,238,2,4,108,2,8,135,2,9,247,2,10,78,3,2,241,3,9,112,3,10,213,4,1,71,4,2,191,4,10,254,5,1,96,5,2,162,5,6,161,5,10,233,6,1,79,6,2,186,6,6,231,6,10,252,7,2,245,7,6,231,7,7,183,7,8,171,7,9,177,7,10,229,8,6,114,8,7,128,8,8,128,8,9,126,8,10,88],"secondary":false},{"width":5,"bonus":55,"chr":"r","pixels":[1,4,219,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,2,5,218,2,6,97,3,4,220,4,4,248],"secondary":false},{"width":8,"bonus":100,"chr":"n","pixels":[1,4,219,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,2,4,105,2,5,193,2,6,87,3,4,225,4,4,231,5,4,231,5,5,114,6,5,210,6,6,248,6,7,252,6,8,252,6,9,252,6,10,252],"secondary":false},{"width":6,"bonus":135,"chr":"y","pixels":[0,4,195,0,5,102,0,13,185,1,4,101,1,5,203,1,6,243,1,7,153,1,13,237,2,7,141,2,8,231,2,9,204,2,10,101,2,11,94,2,12,212,2,13,157,3,9,187,3,10,255,3,11,204,3,12,94,4,6,123,4,7,214,4,8,233,4,9,140,5,4,193,5,5,250,5,6,175,5,7,76],"secondary":false},{"width":3,"bonus":15,"chr":".","pixels":[1,9,121,1,10,248,2,10,110],"secondary":true},{"width":4,"bonus":75,"chr":"]","pixels":[1,0,207,1,12,192,2,0,208,2,1,215,2,2,212,2,3,212,2,4,211,2,5,212,2,6,211,2,7,212,2,8,211,2,9,211,2,10,211,2,11,212,2,12,245],"secondary":false},{"width":8,"bonus":115,"chr":"h","pixels":[1,1,199,1,2,228,1,3,228,1,4,228,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,2,4,116,2,5,194,2,6,87,3,4,224,4,4,231,5,4,225,5,5,116,6,5,210,6,6,248,6,7,252,6,8,252,6,9,252,6,10,252],"secondary":false},{"width":7,"bonus":120,"chr":"e","pixels":[1,5,196,1,6,252,1,7,250,1,8,252,1,9,201,2,4,193,2,5,117,2,7,187,2,9,140,2,10,191,3,4,228,3,7,187,3,10,239,4,4,235,4,7,187,4,10,224,5,4,129,5,5,225,5,6,168,5,7,187,5,10,233,6,5,79,6,6,149,6,7,124],"secondary":false},{"width":4,"bonus":110,"chr":"f","pixels":[0,4,133,1,2,100,1,3,140,1,4,241,1,5,148,1,6,146,1,7,146,1,8,146,1,9,148,1,10,148,2,1,164,2,2,204,2,3,145,2,4,243,2,5,144,2,6,142,2,7,142,2,8,142,2,9,142,2,10,144,3,1,232,3,4,228],"secondary":false},{"width":12,"bonus":180,"chr":"m","pixels":[1,4,219,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,2,4,96,2,5,185,2,6,84,3,4,227,4,4,236,5,4,212,5,5,186,5,6,122,5,7,118,5,8,118,5,9,118,5,10,118,6,5,247,6,6,190,6,7,171,6,8,171,6,9,171,6,10,171,7,4,196,8,4,231,9,4,243,9,5,77,10,4,98,10,5,244,10,6,255,10,7,255,10,8,255,10,9,255,10,10,255],"secondary":false},{"width":3,"bonus":45,"chr":"i","pixels":[1,1,109,1,2,180,1,4,219,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228],"secondary":true},{"width":2,"bonus":50,"chr":"l","pixels":[0,1,199,0,2,228,0,3,228,0,4,228,0,5,228,0,6,228,0,7,228,0,8,228,0,9,228,0,10,228],"secondary":false},{"width":9,"bonus":145,"chr":"d","pixels":[1,5,214,1,6,252,1,7,233,1,8,251,1,9,218,2,4,213,2,5,126,2,9,114,2,10,222,3,4,233,3,10,224,4,4,225,4,10,222,5,4,135,5,5,196,5,6,91,5,8,82,5,9,181,5,10,116,6,1,198,6,2,228,6,3,228,6,4,228,6,5,228,6,6,228,6,7,228,6,8,228,6,9,228,6,10,228],"secondary":false},{"width":3,"bonus":30,"chr":",","pixels":[0,11,88,0,12,89,1,9,128,1,10,255,1,11,196,1,12,72],"secondary":true},{"width":7,"bonus":105,"chr":"1","pixels":[1,3,146,2,2,116,2,3,191,3,2,250,3,3,157,3,4,147,3,5,157,3,6,157,3,7,154,3,8,156,3,9,156,3,10,156,4,2,129,4,3,116,4,4,124,4,5,124,4,6,124,4,7,121,4,8,121,4,9,121,4,10,123],"secondary":false},{"width":7,"bonus":120,"chr":"2","pixels":[0,10,93,1,2,219,1,9,215,1,10,255,2,1,71,2,2,199,2,8,224,2,9,110,2,10,255,3,1,94,3,2,154,3,7,231,3,8,85,3,10,255,4,2,234,4,5,137,4,6,234,4,10,255,5,2,112,5,3,235,5,4,243,5,5,166,5,10,255,6,10,100],"secondary":false},{"width":7,"bonus":130,"chr":"3","pixels":[0,10,84,1,2,237,1,10,236,2,1,78,2,2,183,2,5,75,2,6,176,2,10,229,3,1,94,3,2,152,3,5,103,3,6,194,3,10,233,4,2,231,4,5,207,4,6,190,4,9,74,4,10,222,5,2,138,5,3,251,5,4,244,5,5,90,5,7,244,5,8,217,5,9,246,5,10,74],"secondary":false},{"width":8,"bonus":150,"chr":"4","pixels":[1,7,147,1,8,202,2,6,217,2,7,161,2,8,235,3,4,142,3,5,213,3,8,234,4,3,212,4,4,139,4,8,235,5,2,248,5,3,175,5,4,130,5,5,137,5,6,145,5,7,157,5,8,247,5,9,142,5,10,144,6,2,136,6,3,126,6,4,129,6,5,133,6,6,133,6,7,148,6,8,245,6,9,138,6,10,133,7,8,209],"secondary":false},{"width":7,"bonus":140,"chr":"5","pixels":[1,2,176,1,3,196,1,4,216,1,5,237,1,6,82,1,10,226,2,1,71,2,2,216,2,5,166,2,10,233,3,1,71,3,2,195,3,5,167,3,6,73,3,10,231,4,1,71,4,2,194,4,5,129,4,6,171,4,9,72,4,10,224,5,2,143,5,6,222,5,7,224,5,8,208,5,9,244,5,10,70,6,8,71],"secondary":false},{"width":4,"bonus":110,"chr":"I","pixels":[0,1,71,0,2,191,0,3,97,0,4,97,0,5,100,0,6,97,0,7,97,0,8,97,0,9,97,0,10,231,1,1,71,1,2,235,1,3,199,1,4,199,1,5,200,1,6,199,1,7,199,1,8,199,1,9,199,1,10,250,2,2,109,2,10,172],"secondary":false},{"width":3,"bonus":30,"chr":"'","pixels":[0,2,107,0,3,79,1,1,113,1,2,214,1,3,188,1,4,143],"secondary":true},{"width":6,"bonus":75,"chr":"c","pixels":[1,5,201,1,6,252,1,7,235,1,8,252,1,9,211,2,4,190,2,5,139,2,9,129,2,10,205,3,4,243,3,10,238,4,4,247,4,10,238,5,4,149,5,10,151],"secondary":false},{"width":9,"bonus":145,"chr":"p","pixels":[1,4,219,1,5,228,1,6,228,1,7,228,1,8,228,1,9,228,1,10,228,1,11,228,1,12,228,1,13,227,2,4,108,2,5,190,2,6,86,2,8,88,2,9,188,2,10,136,3,4,220,3,10,221,4,4,236,4,10,225,5,4,214,5,5,135,5,9,127,5,10,221,6,5,216,6,6,254,6,7,239,6,8,254,6,9,213],"secondary":false},{"width":8,"bonus":175,"chr":"P","pixels":[1,2,188,1,3,187,1,4,187,1,5,189,1,6,189,1,7,188,1,8,188,1,9,187,1,10,188,2,2,215,2,3,114,2,4,114,2,5,114,2,6,200,2,7,168,2,8,114,2,9,113,2,10,114,3,1,70,3,2,186,3,6,162,3,7,96,4,2,212,4,6,192,4,7,70,5,2,239,5,3,93,5,5,81,5,6,237,6,2,91,6,3,248,6,4,255,6,5,243,6,6,82,7,10,92],"secondary":false},{"width":8,"bonus":240,"chr":"N","pixels":[0,2,188,0,3,188,0,4,187,0,5,188,0,6,188,0,7,187,0,8,188,0,9,187,0,10,188,1,2,247,1,3,209,1,4,88,1,5,85,1,6,88,1,7,88,1,8,86,1,9,86,1,10,88,2,3,194,2,4,227,2,5,76,3,4,104,3,5,242,3,6,167,4,6,181,4,7,235,4,8,90,5,7,86,5,8,233,5,9,182,6,2,120,6,3,118,6,4,118,6,5,120,6,6,118,6,7,117,6,8,127,6,9,237,6,10,243,7,2,160,7,3,158,7,4,160,7,5,160,7,6,158,7,7,158,7,8,160,7,9,160,7,10,160],"secondary":false},{"width":8,"bonus":175,"chr":"g","pixels":[1,5,210,1,6,252,1,7,233,1,8,250,1,9,218,1,13,147,2,4,210,2,5,130,2,9,110,2,10,222,2,13,241,3,4,235,3,10,224,3,13,220,4,4,228,4,10,224,4,13,239,5,4,102,5,5,198,5,6,91,5,8,78,5,9,178,5,10,149,5,11,76,5,12,178,5,13,187,6,4,219,6,5,228,6,6,228,6,7,228,6,8,228,6,9,228,6,10,228,6,11,212,6,12,156],"secondary":false},{"width":6,"bonus":115,"chr":"x","pixels":[0,4,80,0,10,106,1,4,225,1,5,158,1,9,179,1,10,215,2,5,169,2,6,220,2,7,108,2,8,231,2,9,143,3,6,181,3,7,255,3,8,149,4,5,196,4,6,195,4,7,70,4,8,212,4,9,173,5,4,233,5,5,123,5,9,146,5,10,232],"secondary":false},{"width":7,"bonus":110,"chr":"L","pixels":[1,2,188,1,3,187,1,4,188,1,5,188,1,6,188,1,7,187,1,8,187,1,9,187,1,10,188,2,2,112,2,3,110,2,4,110,2,5,112,2,6,112,2,7,110,2,8,110,2,9,117,2,10,255,3,10,255,4,10,255,5,10,255,6,10,124],"secondary":false},{"width":5,"bonus":140,"chr":"F","pixels":[0,2,188,0,3,187,0,4,187,0,5,188,0,6,188,0,7,187,0,8,188,0,9,188,0,10,188,1,1,71,1,2,220,1,3,112,1,4,110,1,5,112,1,6,251,1,7,121,1,8,112,1,9,113,1,10,114,2,1,71,2,2,192,2,6,248,3,1,71,3,2,192,3,6,248,4,1,71,4,2,192,4,6,248],"secondary":false},{"width":13,"bonus":265,"chr":"W","pixels":[1,2,164,1,3,98,2,2,147,2,3,211,2,4,254,2,5,216,2,6,152,2,7,84,3,5,87,3,6,152,3,7,213,3,8,250,3,9,203,3,10,134,4,7,72,4,8,139,4,9,236,4,10,237,5,4,113,5,5,183,5,6,245,5,7,208,5,8,134,6,2,214,6,3,233,6,4,171,6,5,101,7,2,216,7,3,232,7,4,168,7,5,96,8,4,114,8,5,192,8,6,248,8,7,197,8,8,122,9,7,88,9,8,151,9,9,238,9,10,225,10,6,133,10,7,196,10,8,248,10,9,218,10,10,152,11,2,127,11,3,191,11,4,248,11,5,233,11,6,166,11,7,100,12,2,182,12,3,112],"secondary":false},{"width":7,"bonus":105,"chr":"?","pixels":[1,2,217,2,1,74,2,2,191,2,7,117,2,9,89,2,10,194,3,1,91,3,2,169,3,6,225,3,7,139,3,9,82,3,10,182,4,2,241,4,3,106,4,4,100,4,5,223,4,6,100,5,2,76,5,3,184,5,4,184,5,5,78],"secondary":false},{"width":10,"bonus":190,"chr":"O","pixels":[1,3,136,1,4,240,1,5,255,1,6,255,1,7,255,1,8,219,1,9,87,2,2,167,2,3,218,2,4,90,2,8,122,2,9,243,2,10,94,3,2,240,3,9,83,3,10,222,4,1,95,4,2,184,4,10,247,5,1,98,5,2,176,5,10,242,6,2,231,6,10,232,7,2,188,7,3,188,7,8,83,7,9,227,7,10,115,8,3,169,8,4,254,8,5,248,8,6,232,8,7,252,8,8,243,8,9,122,9,5,75,9,6,90],"secondary":false},{"width":9,"bonus":220,"chr":"H","pixels":[1,2,188,1,3,188,1,4,187,1,5,188,1,6,187,1,7,187,1,8,188,1,9,187,1,10,188,2,2,112,2,3,112,2,4,112,2,5,163,2,6,207,2,7,112,2,8,110,2,9,110,2,10,112,3,5,92,3,6,171,4,5,92,4,6,171,5,5,92,5,6,171,6,5,92,6,6,171,7,2,208,7,3,208,7,4,207,7,5,225,7,6,240,7,7,208,7,8,208,7,9,208,7,10,209,8,2,94,8,3,94,8,4,92,8,5,92,8,6,89,8,7,89,8,8,92,8,9,92,8,10,92],"secondary":false},{"width":10,"bonus":195,"chr":"w","pixels":[0,4,179,0,5,117,1,4,109,1,5,180,1,6,240,1,7,229,1,8,159,1,9,87,2,8,116,2,9,209,2,10,254,3,7,149,3,8,227,3,9,213,3,10,132,4,4,161,4,5,235,4,6,196,4,7,122,5,4,221,5,5,216,5,6,140,6,6,126,6,7,203,6,8,239,6,9,168,6,10,91,7,8,93,7,9,211,7,10,255,8,5,124,8,6,191,8,7,248,8,8,212,8,9,142,8,10,71,9,4,231,9,5,171,9,6,97],"secondary":false},{"width":6,"bonus":105,"chr":"v","pixels":[0,4,202,0,5,114,1,4,101,1,5,192,1,6,249,1,7,175,1,8,79,2,7,120,2,8,211,2,9,233,2,10,141,3,9,175,3,10,255,4,6,132,4,7,223,4,8,228,4,9,133,5,4,195,5,5,248,5,6,170,5,7,73],"secondary":false},{"width":8,"bonus":105,"chr":"C","pixels":[1,4,191,1,5,246,1,6,243,1,7,244,1,8,199,1,9,75,2,3,229,2,4,106,2,8,102,2,9,230,2,10,93,3,2,188,3,3,84,3,9,80,3,10,208,4,2,237,4,10,244,5,2,237,5,10,240,6,2,191,6,10,172],"secondary":false},{"width":9,"bonus":70,"chr":"T","pixels":[1,2,232,2,2,240,3,2,242,4,2,255,4,3,238,4,4,237,4,5,238,4,6,238,4,7,238,4,8,238,4,9,237,4,10,238,5,2,240,6,2,240],"secondary":false}],"width":13,"spacewidth":3,"shadow":false,"height":14,"basey":10,"subpixel":true};
+// Same font as rendered inside the older RS3 box (mid-2026 captures).
+var fontopt_v2old = {"chars":[{"width":12,"bonus":240,"chr":"W","pixels":[1,3,181,1,4,119,2,3,101,2,4,160,2,5,218,2,6,236,2,7,176,2,8,113,3,7,93,3,8,153,3,9,198,3,10,225,3,11,173,4,8,138,4,9,192,4,10,219,4,11,163,5,4,106,5,5,175,5,6,232,5,7,185,5,8,119,6,3,247,6,4,229,6,5,126,7,4,136,7,5,204,7,6,225,7,7,156,7,8,85,8,7,102,8,8,168,8,9,219,8,10,194,8,11,126,9,8,112,9,9,171,9,10,235,9,11,213,10,4,120,10,5,179,10,6,234,10,7,213,10,8,151,10,9,92,11,3,218,11,4,155,11,5,93],"secondary":false},{"width":7,"bonus":105,"chr":"h","pixels":[1,2,236,1,3,236,1,4,236,1,5,228,1,6,244,1,7,246,1,8,237,1,9,236,1,10,235,1,11,236,2,5,124,2,6,122,3,5,233,4,5,221,4,6,106,5,6,200,5,7,232,5,8,236,5,9,236,5,10,236,5,11,236],"secondary":false},{"width":7,"bonus":115,"chr":"a","pixels":[1,8,75,1,9,239,1,10,243,1,11,125,2,5,190,2,8,197,2,9,79,2,11,237,3,5,238,3,8,235,3,11,219,4,5,221,4,6,105,4,8,242,4,10,136,4,11,93,5,5,75,5,6,207,5,7,234,5,8,244,5,9,237,5,10,240,5,11,226],"secondary":false},{"width":4,"bonus":70,"chr":"t","pixels":[0,5,202,1,3,84,1,4,224,1,5,254,1,6,235,1,7,235,1,8,236,1,9,235,1,10,243,1,11,127,2,5,240,2,11,235,3,5,195,3,11,194],"secondary":false},{"width":4,"bonus":30,"chr":"'","pixels":[1,3,143,1,4,116,1,5,90,2,3,166,2,4,139,2,5,115],"secondary":true},{"width":7,"bonus":95,"chr":"s","pixels":[1,5,94,1,6,242,1,7,213,1,11,186,2,5,213,2,7,139,2,8,129,2,11,238,3,5,237,3,8,225,3,11,237,4,5,229,4,8,179,4,9,126,4,10,90,4,11,199,5,5,122,5,9,199,5,10,210],"secondary":false},{"width":8,"bonus":140,"chr":"p","pixels":[1,5,205,1,6,247,1,7,247,1,8,240,1,9,247,1,10,247,1,11,227,1,12,235,1,13,236,1,14,237,2,5,119,2,6,139,2,10,150,2,11,118,3,5,215,3,11,218,4,5,234,4,11,233,5,5,152,5,6,188,5,9,72,5,10,191,5,11,154,6,6,128,6,7,205,6,8,228,6,9,204,6,10,127],"secondary":false},{"width":7,"bonus":105,"chr":"e","pixels":[1,6,165,1,7,242,1,8,246,1,9,241,1,10,166,2,5,176,2,6,126,2,8,240,2,10,131,2,11,167,3,5,234,3,8,240,3,11,233,4,5,181,4,6,137,4,8,241,4,11,232,5,6,147,5,7,212,5,8,235,5,11,117],"secondary":false},{"width":7,"bonus":90,"chr":"n","pixels":[1,5,200,1,6,244,1,7,246,1,8,236,1,9,235,1,10,235,1,11,235,2,5,119,2,6,122,3,5,232,4,5,222,4,6,107,5,6,200,5,7,231,5,8,236,5,9,236,5,10,235,5,11,235],"secondary":false},{"width":3,"bonus":40,"chr":"i","pixels":[1,2,175,1,5,236,1,6,235,1,7,235,1,8,235,1,9,235,1,10,235,1,11,235],"secondary":true},{"width":8,"bonus":160,"chr":"g","pixels":[1,6,165,1,7,243,1,8,241,1,9,243,1,10,171,1,14,103,2,5,167,2,6,156,2,10,151,2,11,173,2,14,218,3,5,234,3,11,236,3,14,241,4,5,221,4,11,223,4,14,232,5,5,91,5,6,179,5,10,169,5,11,118,5,13,167,5,14,170,6,5,233,6,6,241,6,7,237,6,8,236,6,9,237,6,10,242,6,11,239,6,12,218,6,13,161],"secondary":false},{"width":5,"bonus":55,"chr":"r","pixels":[1,5,198,1,6,236,1,7,246,1,8,235,1,9,235,1,10,235,1,11,235,2,5,102,2,6,170,3,5,225,4,5,146],"secondary":false},{"width":7,"bonus":80,"chr":"?","pixels":[1,3,73,2,3,204,3,3,238,3,7,168,3,8,184,3,10,172,3,11,210,4,3,208,4,4,99,4,6,168,4,7,147,4,10,78,4,11,97,5,4,202,5,5,224,5,6,133],"secondary":false},{"width":8,"bonus":105,"chr":"C","pixels":[1,5,191,1,6,246,1,7,243,1,8,244,1,9,199,1,10,75,2,4,229,2,5,106,2,9,102,2,10,230,2,11,93,3,3,188,3,4,84,3,10,80,3,11,208,4,3,237,4,11,244,5,3,237,5,11,240,6,3,191,6,11,172],"secondary":false},{"width":4,"bonus":65,"chr":"I","pixels":[1,3,206,1,11,203,2,3,252,2,4,237,2,5,237,2,6,237,2,7,237,2,8,237,2,9,237,2,10,237,2,11,252,3,3,195,3,11,193],"secondary":false},{"width":6,"bonus":75,"chr":"c","pixels":[1,6,167,1,7,243,1,8,242,1,9,245,1,10,172,2,5,164,2,6,141,2,10,143,2,11,175,3,5,231,3,11,235,4,5,231,4,11,231,5,5,72,5,11,74],"secondary":false},{"width":8,"bonus":110,"chr":"o","pixels":[1,6,160,1,7,242,1,8,240,1,9,240,1,10,157,2,5,156,2,6,150,2,10,153,2,11,159,3,5,228,3,11,236,4,5,225,4,11,226,5,5,134,5,6,185,5,10,187,5,11,138,6,6,114,6,7,202,6,8,226,6,9,200,6,10,116],"secondary":false},{"width":11,"bonus":155,"chr":"m","pixels":[1,5,200,1,6,245,1,7,247,1,8,237,1,9,236,1,10,236,1,11,236,2,5,122,2,6,123,3,5,234,4,5,226,4,6,105,5,5,76,5,6,244,5,7,247,5,8,236,5,9,236,5,10,236,5,11,236,6,5,142,6,6,122,7,5,234,8,5,223,8,6,106,9,5,72,9,6,200,9,7,231,9,8,236,9,9,236,9,10,236,9,11,236],"secondary":false},{"width":9,"bonus":180,"chr":"w","pixels":[0,5,180,0,6,116,1,5,89,1,6,143,1,7,199,1,8,231,1,9,177,1,10,114,2,9,102,2,10,208,2,11,247,3,7,137,3,8,209,3,9,206,3,10,137,4,5,235,4,6,205,4,7,107,5,5,120,5,6,185,5,7,229,5,8,172,5,9,103,6,8,75,6,9,139,6,10,208,6,11,211,7,7,97,7,8,156,7,9,217,7,10,228,7,11,167,8,5,222,8,6,225,8,7,166,8,8,106],"secondary":false},{"width":8,"bonus":70,"chr":"T","pixels":[1,3,232,2,3,240,3,3,242,4,3,255,4,4,238,4,5,237,4,6,238,4,7,238,4,8,238,4,9,238,4,10,237,4,11,238,5,3,240,6,3,240],"secondary":false},{"width":4,"bonus":75,"chr":"f","pixels":[0,5,206,1,2,97,1,3,236,1,4,238,1,5,254,1,6,236,1,7,236,1,8,236,1,9,236,1,10,236,1,11,236,2,2,227,2,5,240,3,2,228,3,5,141],"secondary":false},{"width":6,"bonus":135,"chr":"y","pixels":[0,5,196,0,6,105,0,14,193,1,5,85,1,6,167,1,7,232,1,8,167,1,9,71,1,14,230,2,8,97,2,9,178,2,10,216,2,11,136,2,12,150,2,13,229,2,14,95,3,9,133,3,10,210,3,11,207,3,12,121,4,6,126,4,7,210,4,8,219,4,9,136,5,5,229,5,6,150,5,7,70],"secondary":false},{"width":8,"bonus":135,"chr":"b","pixels":[1,2,236,1,3,236,1,4,234,1,5,225,1,6,247,1,7,247,1,8,241,1,9,247,1,10,247,1,11,187,2,5,125,2,6,140,2,10,145,2,11,120,3,5,226,3,11,219,4,5,233,4,11,233,5,5,154,5,6,181,5,10,183,5,11,155,6,6,128,6,7,205,6,8,227,6,9,204,6,10,128],"secondary":false},{"width":7,"bonus":90,"chr":"u","pixels":[1,5,235,1,6,236,1,7,236,1,8,236,1,9,240,1,10,238,1,11,101,2,11,229,3,11,231,4,10,157,4,11,101,5,5,235,5,6,235,5,7,235,5,8,236,5,9,236,5,10,241,5,11,234],"secondary":false},{"width":7,"bonus":5,"chr":".","pixels":[1,11,188],"secondary":true},{"width":7,"bonus":105,"chr":"2","pixels":[1,1,156,1,2,133,1,3,146,1,4,96,1,11,89,1,12,77,1,14,107,2,0,168,2,1,143,2,2,124,2,3,100,2,12,84,2,13,73,3,0,107,3,1,91,3,13,80,3,14,84,4,0,81,4,1,94,4,14,73,5,0,84],"secondary":false},{"width":7,"bonus":105,"chr":"3","pixels":[1,1,156,1,2,133,1,3,146,1,4,96,1,11,89,1,12,72,1,14,107,2,0,168,2,1,143,2,2,124,2,3,100,2,12,80,2,13,73,3,0,107,3,1,91,3,13,80,3,14,84,4,0,81,4,1,94,4,14,73,5,0,84],"secondary":false}],"width":12,"spacewidth":3,"shadow":false,"height":15,"basey":11,"subpixel":true};
+var V2_TEXTCOL = [227, 215, 207];
 class DialogReader {
     constructor() {
         this.pos = null;
@@ -239,6 +255,11 @@ class DialogReader {
             }
         }
         if (boxes.length == 0) {
+            let v2 = this.findV2(imgref);
+            if (v2) {
+                this.pos = v2;
+                return v2;
+            }
             return false;
         }
         var box = boxes[0];
@@ -247,6 +268,158 @@ class DialogReader {
         }
         this.pos = { x: box.x + 1, y: box.y + 1, width: 506, height: 130, legacy: box.legacy };
         return this.pos;
+    }
+    // Updated dialogue box: gold corner top-left, its mirror on the same row.
+    findV2(imgref) {
+        var tls = imgref.findSubimage(imgs_v2.boxtl);
+        for (let p of tls) {
+            let sx = p.x + 300;
+            if (sx + 16 > imgref.width) {
+                continue;
+            }
+            let tr = imgref.findSubimage(imgs_v2.boxtr, sx, p.y, Math.min(500, imgref.width - sx), 16);
+            if (tr.length == 0) {
+                continue;
+            }
+            let outerw = tr[0].x + 16 - p.x;
+            // the band under the title: (77,61,38) over (59,46,27) over (35,32,28)
+            if (!this.checkV2Separator(imgref, p.x + 20, p.y + 37)) {
+                continue;
+            }
+            // inner area: inside the 5px frame and the 1px dark line
+            return { x: p.x + 6, y: p.y + 5, width: outerw - 12, height: this.measureV2Height(imgref, p.x, p.y, outerw), legacy: false, v2: true };
+        }
+        return null;
+    }
+    checkV2Separator(imgref, x, y) {
+        if (x + 1 > imgref.x + imgref.width || y + 3 > imgref.y + imgref.height) {
+            return false;
+        }
+        let d = imgref.toData(x, y, 1, 3).data;
+        let near = (i, r, g, b) => Math.abs(d[i] - r) <= 12 && Math.abs(d[i + 1] - g) <= 12 && Math.abs(d[i + 2] - b) <= 12;
+        return near(0, 77, 61, 38) && near(4, 59, 46, 27) && near(8, 35, 32, 28);
+    }
+    measureV2Height(imgref, ox, oy, outerw) {
+        // Walk down the parchment near the right edge to the frame's bottom
+        // band: the dark inner line (35,32,28) directly above (77,61,38).
+        let x = ox + outerw - 9;
+        let h = Math.min(imgref.height - oy, 300);
+        if (x < 0 || x >= imgref.width || h < 70) {
+            return 150;
+        }
+        let col = imgref.toData(x, oy, 1, h);
+        let near = (i, r, g, b) => Math.abs(col.data[i] - r) <= 12 && Math.abs(col.data[i + 1] - g) <= 12 && Math.abs(col.data[i + 2] - b) <= 12;
+        for (let y = 60; y + 1 < h; y++) {
+            if (near(y * 4, 35, 32, 28) && near((y + 1) * 4, 77, 61, 38)) {
+                return y - 5;
+            }
+        }
+        return 150;
+    }
+    // Option buttons by their left cap. The template is the normal state; a
+    // hovered button may look different, so fill gaps at the button pitch and
+    // probe a pitch above/below for a dark button bar.
+    findOptionsV2(imgref) {
+        var p = this.pos;
+        var top = p.y + (p.v2 ? 35 : 30);
+        var caps = imgref.findSubimage(imgs_v2.optcap, p.x - imgref.x, p.y - imgref.y, p.width, p.height);
+        if (caps.length == 0) {
+            return [];
+        }
+        caps.sort((a, b) => a.y - b.y);
+        var x = caps[0].x + imgref.x;
+        var ys = caps.filter(c => Math.abs(c.x + imgref.x - x) <= 1).map(c => c.y + imgref.y);
+        var pitch = 0;
+        for (let i = 1; i < ys.length; i++) {
+            if (!pitch || ys[i] - ys[i - 1] < pitch) {
+                pitch = ys[i] - ys[i - 1];
+            }
+        }
+        var out = ys.slice();
+        if (pitch) {
+            for (let i = 1; i < ys.length; i++) {
+                for (let y = ys[i - 1] + pitch; y < ys[i] - pitch / 2; y += pitch) {
+                    out.push(y);
+                }
+            }
+        }
+        for (let pt of (pitch ? [pitch] : [21, 28])) {
+            let n = out.length;
+            for (let y = ys[0] - pt; y >= top && this.barAtV2(imgref, x, y); y -= pt) {
+                out.push(y);
+            }
+            for (let y = ys[ys.length - 1] + pt; y + 18 <= p.y + p.height && this.barAtV2(imgref, x, y); y += pt) {
+                out.push(y);
+            }
+            if (out.length > n) {
+                break;
+            }
+        }
+        out.sort((a, b) => a - b);
+        return out.map(y => ({ x: x, y: y, hover: ys.indexOf(y) == -1, active: false, v2cap: true }));
+    }
+    barAtV2(imgref, x, y) {
+        let w = Math.min(140, imgref.x + imgref.width - (x + 20));
+        if (w < 40 || y + 8 < imgref.y || y + 8 >= imgref.y + imgref.height) {
+            return false;
+        }
+        let row = imgref.toData(x + 20, y + 8, w, 1);
+        let dark = 0;
+        for (let i = 0; i < w; i++) {
+            if (row.data[i * 4] + row.data[i * 4 + 1] + row.data[i * 4 + 2] < 330) {
+                dark++;
+            }
+        }
+        return dark > w * 0.5;
+    }
+    readOptionsV2(imgref, locs) {
+        var p = this.pos;
+        var buf = imgref.toData(p.x, p.y, p.width, p.height);
+        var col = V2_TEXTCOL;
+        var font = (p.v2 ? fontopt_v2 : fontopt_v2old);
+        var r = [];
+        for (let loc of locs) {
+            let bx = loc.x - p.x;
+            let base = loc.y - p.y + 12;
+            // light text columns right of the number and the divider
+            let first = -1, last = -1;
+            for (let x = Math.max(0, bx + 33); x < buf.width - 2; x++) {
+                let lit = false;
+                for (let y = Math.max(0, base - 9); y <= base && y < buf.height; y++) {
+                    let i = (x + y * buf.width) * 4;
+                    if (coldiff(buf.data[i], buf.data[i + 1], buf.data[i + 2], col[0], col[1], col[2]) < 150) {
+                        lit = true;
+                        break;
+                    }
+                }
+                if (lit) {
+                    if (first < 0) {
+                        first = x;
+                    }
+                    last = x;
+                }
+                else if (first >= 0 && x - last > 12) {
+                    break;
+                }
+            }
+            let text = "";
+            let tx = (first >= 0 ? first : bx + 40);
+            if (first >= 0) {
+                let w = Math.min(40, last - first + 3, buf.width - font.width - Math.max(0, first - 2) - 1);
+                let chr = (w > 0 ? OCR.findChar(buf, font, col, Math.max(0, first - 2), base - 1, w, 3) : null);
+                if (chr) {
+                    let read = OCR.readLine(buf, font, col, chr.x, chr.y, true, true);
+                    text = read.text.trim();
+                    if (read.fragments.length != 0) {
+                        tx = read.fragments[0].xstart;
+                        last = read.fragments[read.fragments.length - 1].xend - 1;
+                    }
+                }
+            }
+            r.push({ text: text, x: p.x + tx, y: loc.y + 8, width: (last >= 0 ? last - tx + 1 : 200), buttonx: loc.x, hover: !!loc.hover, active: !!loc.active });
+        }
+        r.sort((a, b) => a.y - b.y);
+        return r;
     }
     ensureimg(imgref) {
         if (!this.pos) {
@@ -287,6 +460,9 @@ class DialogReader {
         if (!this.pos) {
             throw new Error("position not found yet");
         }
+        if (this.pos.v2) {
+            return ""; //no font for the updated title yet
+        }
         var buf = imgref.toData(this.pos.x, this.pos.y, this.pos.width, 32);
         //somehow y coord can change, 15 for "choose and option:" 18 for npc names
         var pos = OCR.findChar(buf, fontheavy, [240, 190, 121], Math.round(this.pos.width / 2) - 10, 12, 20, 8);
@@ -301,6 +477,9 @@ class DialogReader {
             throw new Error("position not found yet");
         }
         var locs = [];
+        if (this.pos.v2) {
+            return imgref.findSubimage(imgs_v2.continueimg, this.pos.x - imgref.x, this.pos.y - imgref.y, this.pos.width, this.pos.height).length != 0;
+        }
         let imgs = (this.pos.legacy ? imgs_leg : imgs_rs3);
         locs = locs.concat(imgref.findSubimage(imgs.continueimg, this.pos.x - imgref.x, this.pos.y - imgref.y, this.pos.width, this.pos.height));
         locs = locs.concat(imgref.findSubimage(imgs.continueimgdown, this.pos.x - imgref.x, this.pos.y - imgref.y, this.pos.width, this.pos.height));
@@ -319,6 +498,11 @@ class DialogReader {
         }
         if (!checked) {
             return null;
+        }
+        if (this.pos.v2) {
+            // The updated dialogue text uses a larger font with no table yet;
+            // an empty list still marks this as a "continue" screen.
+            return [];
         }
         var lines = [];
         var buf = imgref.toData(this.pos.x, this.pos.y + 33, this.pos.width, 80);
@@ -352,6 +536,13 @@ class DialogReader {
         if (!this.pos) {
             throw new Error("position not found yet");
         }
+        // Updated option buttons (also seen inside the older RS3 box)
+        if (!this.pos.legacy) {
+            let v2locs = this.findOptionsV2(imgref);
+            if (v2locs.length != 0 || this.pos.v2) {
+                return v2locs;
+            }
+        }
         let imgs = (this.pos.legacy ? imgs_leg : imgs_rs3);
         var a = imgref.findSubimage(imgs.chatimg);
         for (var b in a) {
@@ -378,6 +569,9 @@ class DialogReader {
         var buf = imgref.toData();
         if (!locs) {
             locs = this.findOptions(imgref);
+        }
+        if (locs.length != 0 && locs[0].v2cap) {
+            return this.readOptionsV2(imgref, locs);
         }
         var bgcol = [150, 135, 105];
         var fontcol = this.pos.legacy ? [255, 255, 255] : [227, 215, 207];

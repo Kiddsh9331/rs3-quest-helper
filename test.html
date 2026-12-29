@@ -623,6 +623,10 @@
 		check("got item: not a different item", cgi(cowStep, "You steal a bucket of milk.") === null);
 		check("got item: pick up the key", cgi({ text: "Pick up the key from the table." }, "You pick up a key.") === "key");
 		check("got item: not 'get to the top'", window.__rs3qh.stepGetNames({ text: "Get to the top of the tower." }).length === 0);
+		// The updated chat font is read with the odd stray space (GitHub #6).
+		check("got item: stray OCR spaces", cgi(cowStep, "[19:54:59] Y ou steal a cow bell.") === "cowbell");
+		check("got item: stray spaces still not 'your'", cgi(cowStep, "Your cow bell is ringing.") === null);
+		check("got item: stray spaces still not 'you need'", cgi(cowStep, "Y ou need a cow bell.") === null);
 
 		// "Every option matched" (the Any fallback) draws no boxes — words in
 		// the status line instead of a wall of green (Reddit report).

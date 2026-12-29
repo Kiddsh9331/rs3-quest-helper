@@ -114,7 +114,7 @@ grid the way renderer-hooking clients (Bolt/RuneLite-style) can.
 | `index.html`     | App shell (home list view + guide view)          |
 | `style.css`      | Dark RS-flavoured theme                          |
 | `app.js`         | Wiki fetching, wikitext parser, progress, overlay, assist |
-| `libs/`          | Vendored [alt1](https://github.com/skillbert/alt1) UMD bundles by Skillbert (base, ocr, dialog, chatbox) |
+| `libs/`          | Vendored [alt1](https://github.com/skillbert/alt1) UMD bundles by Skillbert (base, ocr, dialog, chatbox), with local patches for the late-2026 dialogue box, Legacy chatbox and edge cases (GitHub #6; marked in the code — keep them when updating the bundles) |
 | `test.html`      | Self-tests (open `/test.html` to run)            |
 | `test-tasks-fixture.js` | Trimmed copy of a real area-task wiki page, for the task parser tests |
 | `icon.png`       | Taskbar/app icon                                 |
