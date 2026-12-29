@@ -2133,13 +2133,34 @@
 	// player's own voice, and not "You need a cowbell". Returns the item or null.
 	function chatGotItem(step, line) {
 		var text = String(line || "").replace(/^\s*\[[^\]]*\]\s*/, "").toLowerCase();
-		if (!/^you\b/.test(text) || /\b(?:need|can't|cannot|don't|do not|fail|already|must|should)\b/.test(text)) return null;
+		// OCR of the updated chat font can put a stray space inside a word
+		// ("Y ou steal a cow bell"), so also compare without spaces (GitHub #6).
+		if (!/^y ?o ?u\b/.test(text) || /\b(?:need|can't|cannot|don't|do not|fail|already|must|should)\b/.test(text)) return null;
+		var flat = text.replace(/\s+/g, "");
 		var names = stepGetNames(step);
 		for (var i = 0; i < names.length; i++) {
 			var word = names[i].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 			if (new RegExp("\\b" + word + "(?:e?s)?\\b").test(text)) return names[i];
 		}
+		for (var j = 0; j < names.length; j++) {
+			var flatName = names[j].replace(/\s+/g, "");
+			if (flatName.length >= 5 && flat.indexOf(flatName) !== -1) return names[j];
+		}
 		return null;
+	}
+
+	// Did this chat line say the quest is complete? Quests and achievements
+	// share one message ("Congratulations! You have completed: 'Magic 50' -
+	// Reach level 50 in the Magic skill."), so it has to name this quest or
+	// say "Complete this quest". Compared without spaces and punctuation,
+	// since OCR of the updated chat font can put a stray space in a word
+	// (GitHub #6).
+	function chatQuestComplete(line, questName) {
+		var flat = String(line || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+		if (/questcomplete/.test(flat)) return true;
+		if (!/congratulations.*(complete|finish)/.test(flat)) return false;
+		var name = String(questName || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+		return /completethisquest/.test(flat) || (name.length >= 3 && flat.indexOf(name) !== -1);
 	}
 
 	// Extract the named person from the guide's instruction. This is only a
@@ -2701,8 +2722,9 @@
 		try {
 			if (chatReader && assistTickN % CHAT_EVERY === 0) {
 				if (!chatFound) {
-					var boxes = chatReader.find(img);
-					chatFound = !!(boxes && boxes.length);
+					// find() returns { mainbox, boxes } or null, not an array (GitHub #6).
+					var found = chatReader.find(img);
+					chatFound = !!(found && found.mainbox);
 					if (!chatFound) chatScanMisses++;
 				}
 				if (chatFound) {
@@ -2713,7 +2735,7 @@
 					if (getStep && getStep.chat) getStep = null;
 					for (var i = 0; i < lines.length; i++) {
 						// "Quest complete" in chat says nothing about an area task tier.
-						if (/congratulations.*(complete|finish)|quest complete/i.test(lines[i].text) && guide && !guide.tasks) {
+						if (guide && !guide.tasks && chatQuestComplete(lines[i].text, guide.name)) {
 							markQuestComplete();
 						}
 						var got = getStep && chatGotItem(getStep, lines[i].text);
@@ -2933,14 +2955,21 @@
 		try {
 			var pos = new Dialog.default().find(img);
 			lines.push("Dialogue box: " + (pos
-				? "found at " + pos.x + "," + pos.y + (pos.legacy ? " (legacy)" : "")
+				? "found at " + pos.x + "," + pos.y + (pos.legacy ? " (legacy)" : "") +
+					(pos.v2 ? " (updated interface, " + pos.width + "x" + pos.height + ")" : "")
 				: "not found (fine if no conversation is open; otherwise the readers can't match your interface)"));
 		} catch (e) {
 			lines.push("Dialogue box: check failed (" + e.message + ")");
 		}
 		try {
-			var boxes = typeof Chatbox !== "undefined" ? new Chatbox.default().find(img) : null;
-			lines.push("Chatbox: " + (boxes && boxes.length ? boxes.length + " found" : "not found"));
+			// find() returns { mainbox, boxes } or null, not an array (GitHub #6).
+			var found = typeof Chatbox !== "undefined" ? new Chatbox.default().find(img) : null;
+			var main = found && found.mainbox;
+			lines.push("Chatbox: " + (main
+				? (found.boxes ? found.boxes.length : 1) + " found, main at " + main.rect.x + "," + main.rect.y +
+					" (" + main.rect.width + "x" + main.rect.height + ", " + main.type +
+					(main.v2 ? ", updated interface" : "") + ")"
+				: "not found"));
 		} catch (e) {
 			lines.push("Chatbox: check failed (" + e.message + ")");
 		}
@@ -5089,6 +5118,7 @@
 		autoTickBlockedBySubs: autoTickBlockedBySubs,
 		stepGetNames: stepGetNames,
 		chatGotItem: chatGotItem,
+		chatQuestComplete: chatQuestComplete,
 		normName: normName,
 		parseRmPayload: parseRmPayload,
 		TASK_AREAS: TASK_AREAS,

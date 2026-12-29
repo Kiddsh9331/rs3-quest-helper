@@ -383,6 +383,18 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
         fragstartdx = dx;
         fraghadprimary = false;
     };
+    // Small secondary glyphs ("-", ".", "'") of the sampled TrueType fonts
+    // fit almost anything faintly, icons and dark gaps included; only accept
+    // a near-perfect match (real ones score ~0, false ones 170+), and not in
+    // dark colours, where a faint glyph and a grey icon look the same
+    // (rs3-quest-helper GitHub #6).
+    var readCharAt = function (c, cx, back) {
+        var r = readChar(buffer, font, c, cx, y, back, true);
+        if (r && font.subpixel && r.basechar.secondary && (r.score > 120 || Math.max(c[0], c[1], c[2]) < 200)) {
+            return null;
+        }
+        return r;
+    };
     for (var dirforward of [true, false]) {
         //init vars
         if (dirforward && !forward) {
@@ -399,7 +411,45 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
         var col = multicol ? null : colors;
         while (true) {
             col = col || detectcolor(x + dx, y, !dirforward);
-            var chr = (col ? readChar(buffer, font, col, x + dx, y, !dirforward, true) : null);
+            var chr = (col ? readCharAt(col, x + dx, !dirforward) : null);
+            // Fonts sampled from the TrueType client text (font.subpixel) have
+            // fractional advances, so the next glyph can sit 1px off the
+            // integer advance. Take the best match of the three positions, not
+            // the first: a narrow glyph ("i") often fits inside the real one
+            // ("l") one pixel early (rs3-quest-helper GitHub #6).
+            if (col && font.subpixel) {
+                var bestshift = 0;
+                for (var shift of [-1, 1]) {
+                    var alt = readCharAt(col, x + dx + shift, !dirforward);
+                    if (alt && (!chr || alt.sizescore < chr.sizescore)) {
+                        chr = alt;
+                        bestshift = shift;
+                    }
+                }
+                dx += bestshift;
+                // Detected colours are a guess: a near miss (one blue for
+                // another) gives no match at all, so try every colour before
+                // giving up on this position.
+                if (!chr && multicol) {
+                    var recol = null;
+                    for (var c2 of allcolors) {
+                        if (c2 == col) {
+                            continue;
+                        }
+                        for (var shift2 of [0, -1, 1]) {
+                            var alt2 = readCharAt(c2, x + dx + shift2, !dirforward);
+                            if (alt2 && !alt2.basechar.secondary && (!recol || alt2.sizescore < recol.chr.sizescore)) {
+                                recol = { chr: alt2, col: c2, shift: shift2 };
+                            }
+                        }
+                    }
+                    if (recol) {
+                        chr = recol.chr;
+                        col = recol.col;
+                        dx += recol.shift;
+                    }
+                }
+            }
             if (col == null || chr == null) {
                 if (triedspaces < maxspaces) {
                     dx += (dirforward ? 1 : -1) * font.spacewidth;
@@ -519,15 +569,11 @@ function readChar(buffer, font, col, x, y, backwards, allowSecondary) {
     if (y < 0 || y + font.height >= buffer.height) {
         return null;
     }
-    if (!backwards) {
-        if (x < 0 || x + font.width > buffer.width) {
-            return null;
-        }
-    }
-    else {
-        if (x - font.width < 0 || x > buffer.width) {
-            return null;
-        }
+    // Bounds are checked per character below rather than against the widest
+    // glyph, so narrow characters near the left/right edge (Legacy chatbox at
+    // x = 0) can still be read (rs3-quest-helper GitHub #6).
+    if (x < 0 || x > buffer.width) {
+        return null;
     }
     //====== start reading the char ======
     var scores = [];
@@ -538,6 +584,9 @@ function readChar(buffer, font, col, x, y, backwards, allowSecondary) {
         }
         const scoreobj = { score: 0, sizescore: 0, chr: chrobj };
         var chrx = (backwards ? x - chrobj.width : x);
+        if (chrx < 0 || chrx + chrobj.width > buffer.width) {
+            continue;
+        }
         if (exports.debug.trackread) {
             debugimg = new base_1.ImageData(font.width, font.height);
         }
