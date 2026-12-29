@@ -383,6 +383,18 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
         fragstartdx = dx;
         fraghadprimary = false;
     };
+    // Small secondary glyphs ("-", ".", "'") of the sampled TrueType fonts
+    // fit almost anything faintly, icons and dark gaps included; only accept
+    // a near-perfect match (real ones score ~0, false ones 170+), and not in
+    // dark colours, where a faint glyph and a grey icon look the same
+    // (rs3-quest-helper GitHub #6).
+    var readCharAt = function (c, cx, back) {
+        var r = readChar(buffer, font, c, cx, y, back, true);
+        if (r && font.subpixel && r.basechar.secondary && (r.score > 120 || Math.max(c[0], c[1], c[2]) < 200)) {
+            return null;
+        }
+        return r;
+    };
     for (var dirforward of [true, false]) {
         //init vars
         if (dirforward && !forward) {
@@ -399,7 +411,7 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
         var col = multicol ? null : colors;
         while (true) {
             col = col || detectcolor(x + dx, y, !dirforward);
-            var chr = (col ? readChar(buffer, font, col, x + dx, y, !dirforward, true) : null);
+            var chr = (col ? readCharAt(col, x + dx, !dirforward) : null);
             // Fonts sampled from the TrueType client text (font.subpixel) have
             // fractional advances, so the next glyph can sit 1px off the
             // integer advance. Take the best match of the three positions, not
@@ -407,15 +419,8 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
             // ("l") one pixel early (rs3-quest-helper GitHub #6).
             if (col && font.subpixel) {
                 var bestshift = 0;
-                var atx = chr;
                 for (var shift of [-1, 1]) {
-                    var alt = readChar(buffer, font, col, x + dx + shift, y, !dirforward, true);
-                    // A shifted "'" or "." that only half fits is usually the
-                    // edge of the next glyph after a space: leave that to the
-                    // space step.
-                    if (alt && !atx && alt.basechar.secondary && alt.score > 150) {
-                        continue;
-                    }
+                    var alt = readCharAt(col, x + dx + shift, !dirforward);
                     if (alt && (!chr || alt.sizescore < chr.sizescore)) {
                         chr = alt;
                         bestshift = shift;
@@ -432,7 +437,7 @@ function readLine(buffer, font, colors, x, y, forward, backward = false) {
                             continue;
                         }
                         for (var shift2 of [0, -1, 1]) {
-                            var alt2 = readChar(buffer, font, c2, x + dx + shift2, y, !dirforward, true);
+                            var alt2 = readCharAt(c2, x + dx + shift2, !dirforward);
                             if (alt2 && !alt2.basechar.secondary && (!recol || alt2.sizescore < recol.chr.sizescore)) {
                                 recol = { chr: alt2, col: c2, shift: shift2 };
                             }

@@ -2149,6 +2149,20 @@
 		return null;
 	}
 
+	// Did this chat line say the quest is complete? Quests and achievements
+	// share one message ("Congratulations! You have completed: 'Magic 50' -
+	// Reach level 50 in the Magic skill."), so it has to name this quest or
+	// say "Complete this quest". Compared without spaces and punctuation,
+	// since OCR of the updated chat font can put a stray space in a word
+	// (GitHub #6).
+	function chatQuestComplete(line, questName) {
+		var flat = String(line || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+		if (/questcomplete/.test(flat)) return true;
+		if (!/congratulations.*(complete|finish)/.test(flat)) return false;
+		var name = String(questName || "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+		return /completethisquest/.test(flat) || (name.length >= 3 && flat.indexOf(name) !== -1);
+	}
+
 	// Extract the named person from the guide's instruction. This is only a
 	// safety gate for dialogue matching and Auto mode: a readable, conflicting
 	// dialogue title must not be accepted as this step's conversation.
@@ -2721,8 +2735,7 @@
 					if (getStep && getStep.chat) getStep = null;
 					for (var i = 0; i < lines.length; i++) {
 						// "Quest complete" in chat says nothing about an area task tier.
-						var flatLine = lines[i].text.replace(/\s+/g, "");
-						if (/congratulations.*(complete|finish)|questcomplete/i.test(flatLine) && guide && !guide.tasks) {
+						if (guide && !guide.tasks && chatQuestComplete(lines[i].text, guide.name)) {
 							markQuestComplete();
 						}
 						var got = getStep && chatGotItem(getStep, lines[i].text);
@@ -5105,6 +5118,7 @@
 		autoTickBlockedBySubs: autoTickBlockedBySubs,
 		stepGetNames: stepGetNames,
 		chatGotItem: chatGotItem,
+		chatQuestComplete: chatQuestComplete,
 		normName: normName,
 		parseRmPayload: parseRmPayload,
 		TASK_AREAS: TASK_AREAS,

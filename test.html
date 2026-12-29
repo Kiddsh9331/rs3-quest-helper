@@ -627,6 +627,14 @@
 		check("got item: stray OCR spaces", cgi(cowStep, "[19:54:59] Y ou steal a cow bell.") === "cowbell");
 		check("got item: stray spaces still not 'your'", cgi(cowStep, "Your cow bell is ringing.") === null);
 		check("got item: stray spaces still not 'you need'", cgi(cowStep, "Y ou need a cow bell.") === null);
+		// Quests and achievements share one chat message: only this quest's counts.
+		var cqc = window.__rs3qh.chatQuestComplete;
+		check("quest complete: this quest", cqc("[14:54:43] Congratulations! You have completed: 'Watchtower' - Complete this quest.", "Watchtower") === true);
+		check("quest complete: name only (line cut off)", cqc("[14:54:43] Congratulations! You have completed: 'Watchtower'", "Watchtower") === true);
+		check("quest complete: not an achievement", cqc("[14:54:43] Congratulations! You have completed: 'Magic 50' - Reach level 50 in the Magic", "Watchtower") === false);
+		check("quest complete: stray OCR spaces", cqc("Congratu lations! You have comp leted: 'Rune Myst eries' - Complete this quest.", "Rune Mysteries") === true);
+		check("quest complete: older wording", cqc("Quest complete!", "Watchtower") === true);
+		check("quest complete: ordinary chat", cqc("[14:54:34] The magic force field activates.", "Watchtower") === false);
 
 		// "Every option matched" (the Any fallback) draws no boxes — words in
 		// the status line instead of a wall of green (Reddit report).
